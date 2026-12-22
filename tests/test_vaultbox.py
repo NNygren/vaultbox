@@ -440,3 +440,18 @@ def test_backup_reminders_can_be_turned_off(tmp_path):
     st = backups.status(cfg, v, 10 ** 9, state_dir=str(tmp_path))
     assert st["off"] and not st["due"]
     assert C.apply_form(C.load(), {"backup_interval_days": "0"})["backup_interval_days"] == 0
+
+
+def test_hotspot_needs_login_for_backup_and_settings(servers):
+    plain, _ = servers
+    cfg = C.load(); cfg["ap_address"] = "127.0.0.1"; C.save(cfg)  # makes the plain server act as the hotspot
+    assert req(plain, "GET", "/", auth=False)[0] == 200
+    assert req(plain, "GET", "/wifi", auth=False)[0] == 200
+    assert req(plain, "GET", "/ca.crt", auth=False)[0] == 200
+    for path in ("/backup", "/settings", "/status.json", "/vaultbox/backup"):
+        code, _, h = req(plain, "GET", path, auth=False)
+        assert code == 302 and h["Location"].startswith("https://127.0.0.1/vaultbox/"), path
+    before = C.load()
+    for path in ("/backup", "/settings", "/travel", "/test-notify", "/vaultbox/settings"):
+        assert req(plain, "POST", path, "passphrase=longenough1&passphrase2=longenough1&low_battery_pct=50")[0] == 403, path
+    assert C.load() == before and not backups.load_record()

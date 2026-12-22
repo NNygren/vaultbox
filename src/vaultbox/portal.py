@@ -1,7 +1,8 @@
 """Setup/status portal.
 
 Two listeners, same handler:
-  * :80 plain   - captive portal while in hotspot mode (no auth, protected by the WPA password);
+  * :80 plain   - captive portal while in hotspot mode. The hotspot password is shown on the screen, so only
+                  status and Wi-Fi setup are open here; everything else needs the HTTPS login;
                   on a normal network only a landing page + CA certificate download.
   * 127.0.0.1:8080 - behind Caddy HTTPS at /vaultbox/ ; HTTP basic auth (user "admin").
 """
@@ -20,6 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from . import backups, config as C, net, notify, vault
 
 PREFIX = "/vaultbox"
+HOTSPOT_OPEN = ("/", "/wifi")  # usable without login on the hotspot (/ca.crt is served earlier)
 _backup_lock = threading.Lock()
 
 CSS = """
@@ -110,6 +112,8 @@ def dashboard(cfg: dict, prefix: str, ua: str = "") -> bytes:
     travel = ('<form method=post action="%s/travel"><button>%s</button></form>' %
               (prefix, "Travel mode OFF (back to %d%% cap)" % cfg["charge_cap"] if cfg["travel_mode"] else "Travel mode ON (charge to 100%)"))
     if n.get("mode") == "ap":
+        if not prefix:  # plain HTTP, not signed in: the button could only fail
+            travel = ""
         setup = ""
         if n.get("fresh", not net.known_networks()):
             setup = ('<div class="card warn"><h2>First-time setup</h2><p>VaultBox needs to join your home Wi-Fi.</p>'
@@ -264,6 +268,12 @@ class Handler(BaseHTTPRequestHandler):
         if ap:
             if host not in own and not host.startswith("10.42."):
                 return self.redirect("http://%s/" % cfg["ap_address"])  # captive-portal probe
+            # Anyone holding the unit can join the hotspot, so this is not proof of ownership.
+            if path not in HOTSPOT_OPEN:
+                secure = "https://%s%s%s" % (cfg["ap_address"], PREFIX, path)
+                if method == "GET":
+                    return self.redirect(secure)
+                return self.send(403, b"sign in over https to do that", "text/plain")
         elif not tls:
             # normal network on plain HTTP: landing page only
             if path == "/":

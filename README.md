@@ -59,7 +59,8 @@ Then open `https://vaultbox.local/` (or the IP shown on the screen), trust the c
 ## Security notes
 - `pisugar-server` ships listening on all interfaces with no authentication, and its button commands run as root.
   The installer switches it to a root-only Unix socket and disables its TCP/web listeners.
-- Portal: HTTPS + basic auth, same-origin checks on every POST. On the hotspot the portal is open, protected by the
+- Portal: HTTPS + basic auth, same-origin checks on every POST. The hotspot password is shown on the screen, so there only the status page and Wi-Fi setup are
+  open; backup and settings need the portal login. The hotspot itself is protected by the
   WPA password (change `ap_password` if the device is shared). Wi-Fi and SMTP secrets sit in a 0600 file.
 - Backups are encrypted before they leave the device; restore steps are in the portal's Backup page.
 
