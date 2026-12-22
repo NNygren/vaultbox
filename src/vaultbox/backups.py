@@ -48,9 +48,9 @@ def status(cfg: dict, vstats: dict, now: float, state_dir=None) -> dict:
     changed = bool(vstats.get("ok")) and vstats.get("fingerprint") != rec.get("fingerprint") and (has_data or last is not None)
     base = last if last is not None else vstats.get("created_ts")
     interval = float(cfg["backup_interval_days"]) * 86400
-    due = bool(changed and base is not None and (now - base) >= interval)
+    due = bool(interval and changed and base is not None and (now - base) >= interval)
     return {"last_ts": last, "age_days": None if last is None else (now - last) / 86400.0,
-            "changed": changed, "due": due}
+            "changed": changed, "due": due, "off": not interval}
 
 
 def create_archive(data_dir: str, dest_tar: str) -> None:

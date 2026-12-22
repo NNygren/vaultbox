@@ -93,8 +93,9 @@ def render_main(snap: dict, cfg: dict, openness: float = None) -> Image.Image:
     d.text((x, 60), "Vault %s \u00b7 %d items" % (human_size(v.get("size", 0)), v.get("items", 0)), font=font(11), fill=0)
 
     bk = snap["backup"]
-    line = "Backup: " + _fmt_age(bk) + ("  *unsaved" if bk.get("changed") and not bk.get("due") else "")
-    d.text((x, 76), line, font=font(11), fill=0)
+    if not bk.get("off"):  # reminders off: don't show a "never backed up" line either
+        line = "Backup: " + _fmt_age(bk) + ("  *unsaved" if bk.get("changed") and not bk.get("due") else "")
+        d.text((x, 76), line, font=font(11), fill=0)
 
     # bottom status bar: alert (inverted) or quiet status
     alerts = snap.get("alerts") or []

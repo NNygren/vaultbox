@@ -25,7 +25,7 @@ monitor, and keeps the battery healthy.
   is set but was observed not to stop charging), "travel mode" charges to 100%, safe shutdown on critical battery.
 - **Honest percentage:** a voltage table measured on this hardware replaces PiSugar's built-in one, so the
   number tracks run time left (`scripts/apply_battery_curve.py`; about 6 h idle on a full charge).
-- **Alerts** on the e-ink screen, ntfy and email: low battery, vault service down, and **backup due**, which only
+- **Alerts** on the e-ink screen, ntfy and email: low battery, vault service down, and **backup due** (0 days turns it off), which only
   fires when the vault has *changed* since the last backup and the interval (default 30 days) has passed. The email
   includes step-by-step instructions (never the portal password).
 - **Encrypted backups:** download from the portal; AES-256 with a passphrase you type each time, never stored.

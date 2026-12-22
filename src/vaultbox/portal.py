@@ -131,7 +131,7 @@ def settings_page(cfg: dict, prefix: str, msg="") -> bytes:
 <div class=card><h2>Alerts</h2>
 <label>Warn when battery below (%)</label><input name=low_battery_pct type=number min=5 max=60 value="{esc(cfg['low_battery_pct'])}">
 <label>On battery, power off after this many idle minutes (0 = never)</label><input name=auto_off_minutes type=number min=0 max=240 value="{esc(cfg['auto_off_minutes'])}">
-<label>Backup reminder interval (days)</label><input name=backup_interval_days type=number min=1 max=365 value="{esc(cfg['backup_interval_days'])}">
+<label>Backup reminder interval (days, 0 = no reminders)</label><input name=backup_interval_days type=number min=0 max=365 value="{esc(cfg['backup_interval_days'])}">
 <label>Notification email</label><input name=notify_email type=email value="{esc(cfg['notify_email'])}" placeholder="{esc(ve)}">
 <p class=muted>{hint}. Sending needs the SMTP settings below.</p>
 <label>ntfy server</label><input name=ntfy_server value="{esc(n['server'])}">

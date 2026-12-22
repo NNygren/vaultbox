@@ -431,3 +431,12 @@ def test_off_screen_is_mostly_black():
     img = render.render_off("Unused 20 min, saving battery", "tap, then HOLD power button")
     assert img.size == (250, 122)
     assert sum(1 for px in img.getdata() if px == 0) > 250 * 122 * 0.7
+
+
+def test_backup_reminders_can_be_turned_off(tmp_path):
+    cfg = C.load()
+    cfg["backup_interval_days"] = 0
+    v = {"ok": True, "items": 5, "fingerprint": "x", "created_ts": 0}
+    st = backups.status(cfg, v, 10 ** 9, state_dir=str(tmp_path))
+    assert st["off"] and not st["due"]
+    assert C.apply_form(C.load(), {"backup_interval_days": "0"})["backup_interval_days"] == 0

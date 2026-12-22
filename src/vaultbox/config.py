@@ -16,7 +16,7 @@ DEFAULTS = {
     "low_battery_pct": 20,
     "critical_battery_pct": 3,
     "auto_off_minutes": 20,  # on battery, shut down after this long unused; 0 = never
-    "backup_interval_days": 30,
+    "backup_interval_days": 30,  # 0 = never remind
     "notify_email": "",
     "smtp": {"host": "", "port": 587, "user": "", "password": "", "sender": "", "starttls": True},
     "ntfy": {"server": "https://ntfy.sh", "topic": ""},
@@ -96,7 +96,7 @@ def apply_form(cfg: dict, form: dict) -> dict:
     new = copy.deepcopy(cfg)
     g = lambda k, d="": (form.get(k, d) if form.get(k, d) is not None else d)
     new["low_battery_pct"] = _int(g("low_battery_pct", new["low_battery_pct"]), 5, 60, cfg["low_battery_pct"])
-    new["backup_interval_days"] = _int(g("backup_interval_days", new["backup_interval_days"]), 1, 365, cfg["backup_interval_days"])
+    new["backup_interval_days"] = _int(g("backup_interval_days", new["backup_interval_days"]), 0, 365, cfg["backup_interval_days"])
     new["charge_cap"] = _int(g("charge_cap", new["charge_cap"]), 50, 100, cfg["charge_cap"])
     new["auto_off_minutes"] = _int(g("auto_off_minutes", new["auto_off_minutes"]), 0, 240, cfg["auto_off_minutes"])
     email = str(g("notify_email", new["notify_email"])).strip()
