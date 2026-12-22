@@ -1,0 +1,13 @@
+[Unit]
+Description=VaultBox setup portal and captive page
+After=network.target
+
+[Service]
+Environment=PYTHONPATH=/opt/vaultbox/src
+ExecStart=/usr/bin/python3 -m vaultbox.portal
+Restart=always
+RestartSec=3
+MemoryMax=60M
+
+[Install]
+WantedBy=multi-user.target

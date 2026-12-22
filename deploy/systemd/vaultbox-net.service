@@ -1,0 +1,13 @@
+[Unit]
+Description=VaultBox Wi-Fi manager (join known network or open hotspot)
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+Environment=PYTHONPATH=/opt/vaultbox/src
+ExecStart=/usr/bin/python3 -m vaultbox.net
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

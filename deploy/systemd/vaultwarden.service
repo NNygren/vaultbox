@@ -1,0 +1,23 @@
+[Unit]
+Description=Vaultwarden (VaultBox)
+After=local-fs.target
+
+[Service]
+User=vaultwarden
+Group=vaultwarden
+EnvironmentFile=/etc/vaultbox/vaultwarden.env
+ExecStart=/opt/vaultwarden/vaultwarden
+WorkingDirectory=/opt/vaultwarden
+Restart=on-failure
+RestartSec=5
+Nice=5
+MemoryHigh=220M
+MemoryMax=300M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/vaultwarden
+
+[Install]
+WantedBy=multi-user.target

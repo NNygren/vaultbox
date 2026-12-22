@@ -1,0 +1,15 @@
+[Unit]
+Description=VaultBox supervisor (battery, charge cap, e-ink display, alerts)
+After=pisugar-server.service vaultwarden.service
+Wants=pisugar-server.service
+
+[Service]
+Environment=PYTHONPATH=/opt/vaultbox/src:/opt/vaultbox/vendor
+ExecStart=/usr/bin/python3 -m vaultbox.daemon
+Restart=always
+RestartSec=5
+TimeoutStopSec=40
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

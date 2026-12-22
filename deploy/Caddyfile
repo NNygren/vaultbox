@@ -1,0 +1,29 @@
+{
+	admin off
+	local_certs
+	skip_install_trust
+	auto_https disable_redirects
+	http_port 8081
+}
+
+# Catch-all HTTPS site: certs are issued on demand by Caddy's private CA for whatever
+# name or IP the client used (vaultbox.local, the LAN IP, or the hotspot's 10.42.0.1).
+:443 {
+	tls internal {
+		on_demand
+	}
+	log {
+		output file /run/vaultbox-logs/access.log {
+			roll_size 1MiB
+			roll_keep 1
+		}
+		format json
+	}
+	encode zstd gzip
+	handle /vaultbox* {
+		reverse_proxy 127.0.0.1:8080
+	}
+	handle {
+		reverse_proxy 127.0.0.1:8000
+	}
+}
