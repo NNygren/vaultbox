@@ -5,6 +5,8 @@ A portable, battery-backed [Vaultwarden](https://github.com/dani-garcia/vaultwar
 (an animated padlock, battery, address, vault size, backup age), sets itself up from a phone with no keyboard or
 monitor, and keeps the battery healthy.
 
+There are many Pwnagotchi case styles available, I like this one https://makerworld.com/en/models/558564-pwnagotchi-case?from=search#profileId-477719
+
 | Status | Address QR | First-time setup |
 |---|---|---|
 | ![status](previews/screens.png) | ![address](previews/connect_name.png) | ![setup](previews/setup_flow.png) |
