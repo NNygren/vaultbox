@@ -74,3 +74,6 @@ Built and exercised on a real Pi Zero 2 W (Trixie): install, HTTPS, hotspot and 
 charge cap, padlock detection, button actions. **Not yet verified:** an actual vault login end to end, backup
 restore, SMTP/ntfy delivery, how the QR codes scan off the physical e-ink, and long-term panel ghosting.
 The Bitwarden Android app may ignore user-installed CA certificates on some versions (the web vault works).
+
+## License
+MIT (see [LICENSE](LICENSE)). The driver in `vendor/waveshare_epd/` is Waveshare's and keeps the license in its file headers.
