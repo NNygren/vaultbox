@@ -147,6 +147,8 @@ def settings_page(cfg: dict, prefix: str, msg="") -> bytes:
 <label>Password (blank = keep current)</label><input name=smtp_password type=password autocomplete=new-password>
 <label>From address</label><input name=smtp_sender value="{esc(s['sender'])}">
 <label><input type=checkbox name=smtp_starttls value=1{chk}> Use STARTTLS</label></div>
+<div class=card><h2>Screen</h2>
+<label><input type=checkbox name=display_flip value=1{" checked" if cfg["display_flip"] else ""}> Flip the screen upside down (180&deg;)</label></div>
 <div class=card><h2>Battery</h2>
 <label>Charge limit while plugged in (%)</label><input name=charge_cap type=number min=50 max=100 value="{esc(cfg['charge_cap'])}">
 <p class=muted>~80% is gentlest on the cell. Travel mode charges to 100%.</p>

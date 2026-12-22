@@ -455,3 +455,19 @@ def test_hotspot_needs_login_for_backup_and_settings(servers):
     for path in ("/backup", "/settings", "/travel", "/test-notify", "/vaultbox/settings"):
         assert req(plain, "POST", path, "passphrase=longenough1&passphrase2=longenough1&low_battery_pct=50")[0] == 403, path
     assert C.load() == before and not backups.load_record()
+
+
+def test_screen_can_be_flipped():
+    class Keep:
+        def __init__(self): self.shown = []
+        def full(self, img): self.shown.append(("full", img.tobytes(), img))
+        def partial(self, img): self.shown.append(("partial", img.tobytes(), img))
+        def sleep(self): pass
+    cfg, p = C.load(), Keep()
+    dm = display.DisplayManager(p, cfg)
+    dm.off("x", "y"); upright = p.shown[-1][2]
+    cfg["display_flip"] = True
+    dm.off("x", "y")
+    assert p.shown[-1][1] == upright.rotate(180).tobytes() != upright.tobytes()
+    assert C.apply_form(C.load(), {"display_flip": "1"})["display_flip"] is True
+    assert C.apply_form(cfg, {})["display_flip"] is False

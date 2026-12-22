@@ -100,6 +100,7 @@ class DisplayManager:
         self.last_view = "status"
         self.shown_level = None
         self.asleep = True
+        self.last_flip = None
 
     # -- battery: ignore 1-point wobble. No coarse steps: the charge cap keeps the level in a narrow
     # band (75-80), where 5% steps made the screen read "75%" indefinitely.
@@ -135,7 +136,13 @@ class DisplayManager:
             step = 3 - step
         return step
 
+    def _oriented(self, img):
+        return img.rotate(180) if self.cfg.get("display_flip") else img
+
     def _image(self, snap, openness=None):
+        return self._oriented(self._upright(snap, openness))
+
+    def _upright(self, snap, openness=None):
         ip = snap["net"].get("ip")
         if snap["mode"] == "ap":
             return render.render_ap(self.cfg, ip or self.cfg["ap_address"], self.ap_step(snap), snap["net"].get("fresh", True))
@@ -153,6 +160,10 @@ class DisplayManager:
     def update(self, snap: dict, force_full=False) -> bool:
         """Returns True if the panel was touched."""
         now = self.clock()
+        flip = bool(self.cfg.get("display_flip"))
+        if self.last_flip is not None and flip != self.last_flip:
+            force_full = True  # a partial refresh would leave the old picture ghosted upside down
+        self.last_flip = flip
         snap = self._stabilized(snap)
         urgent, minor = self.urgent_key(self.view, snap), self.minor_key(snap)
         view_changed = self.view != self.last_view
@@ -183,11 +194,11 @@ class DisplayManager:
         return True
 
     def off(self, reason: str, start: str):
-        self.panel.full(render.render_off(reason, start))
+        self.panel.full(self._oriented(render.render_off(reason, start)))
         self.panel.sleep()
         self.asleep = True
 
     def message(self, title: str, line: str = ""):
-        self.panel.full(render.render_message(title, line))
+        self.panel.full(self._oriented(render.render_message(title, line)))
         self.panel.sleep()
         self.asleep = True
