@@ -43,12 +43,33 @@ There are many Pwnagotchi case styles available, I like this one https://makerwo
 PiSugar button: **single** = address QR on/off, **double** = hotspot on/off, **long** = safe shutdown.
 
 ## Install
-On a fresh 64-bit Raspberry Pi OS **Trixie** Lite with SSH enabled:
+Start from a fresh 64-bit Raspberry Pi OS **Trixie** Lite with SSH enabled and an internet connection.
+Use either option.
 
+### Option A: on the Pi (you're already SSH'd in)
 ```
-scp -r vaultbox pi@<pi-address>:~ && ssh -t pi@<pi-address>
-cd vaultbox && sudo ./install.sh [hostname]      # default hostname: vaultbox
+sudo apt update && sudo apt install -y git
+git clone https://github.com/NNygren/vaultbox.git
+cd vaultbox
+sudo ./install.sh                  # or: sudo ./install.sh <hostname>
+sudo reboot
 ```
+
+### Option B: copy from another computer
+On that computer, in the folder that contains your copy of `vaultbox`:
+```
+scp -r vaultbox pi@<pi-address>:~
+ssh -t pi@<pi-address>
+```
+Then, on the Pi:
+```
+cd vaultbox
+sudo ./install.sh                  # or: sudo ./install.sh <hostname>
+sudo reboot
+```
+
+The default hostname is `vaultbox`. If your SSH session drops during the install, reconnect and run
+`sudo ./install.sh` again (with the same hostname, if you gave one).
 
 The installer prints the portal password and hotspot password once (they live in the root-only
 `/etc/vaultbox/config.json`). If PiSugar's software is missing it offers to run PiSugar's official installer.
